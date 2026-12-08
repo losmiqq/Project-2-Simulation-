@@ -35,7 +35,7 @@ Each emoji represents an object occupying a cell on the simulation map.
 - Python 3
 - Object-oriented programming (OOP)
 - Breadth-First Search (BFS)
-- Python standard library
+- Python pynput library
 
 ## Requirements
 
@@ -95,13 +95,16 @@ Project-2-Simulation-/
 - **`main.py`** — Entry point of the application.
 - **`simulation.py`** — Initializes the simulation and controls the main loop, turns, and pause state.
 - **`mapp.py`** — Implements the grid map and operations for placing, moving, removing, and locating objects.
+- **`map_renderer.py`** — Renders the map to the console, one symbol per cell.
 - **`entity.py`** — Defines the base entity class.
 - **`creature.py`** — Implements creature behavior and movement.
 - **`objects.py`** — Defines environmental objects such as grass, trees, and stones.
 - **`bfs_path.py`** — Implements the BFS pathfinding algorithm.
 - **`actions.py`** — Coordinates creature actions and resource replenishment during simulation turns.
 - **`adding_objects.py`** — Provides functionality for adding objects to the map.
-- **`count_objs.py`** — Counts objects of a specified class on the map.
+- **`requirements.txt`** — Lists the third-party packages the project depends on.
+- **`pyproject.toml`** — Holds project metadata and tool configuration.
+
 
 ## Simulation Overview
 
