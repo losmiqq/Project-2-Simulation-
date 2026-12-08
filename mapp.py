@@ -7,43 +7,38 @@ class Map:
     def __init__(self) -> None:
         self.num_row = 10
         self.num_column = 10
-        self.mappa = [
-            ["." for j in range(self.num_row)] for i in range(self.num_column)
-        ]
+        self.mappa: dict[tuple[int, int], Entity] = {}
 
     def add_pos(self, obj: Entity, new_pos: tuple[int, int]) -> None:
-        if obj.position is not None:
+        if obj.position is not None or new_pos in self.mappa:
             return
-
-        i, j = new_pos
-        if i not in range(self.num_row) or j not in range(self.num_column):
+        if new_pos[0] not in range(self.num_row) or new_pos[1] not in range(self.num_column):
             return
-
-        if self.mappa[i][j] != ".":
-            return
-
-        self.mappa[i][j] = obj
-        obj.position = i, j
+        self.mappa[new_pos] = obj
+        obj.position = new_pos
 
     def add_pos_random(self, obj: Entity) -> None:
         if obj.position is not None:
             return
 
-        while True:
-            i = r.randrange(self.num_row)
-            j = r.randrange(self.num_column)
-            if self.mappa[i][j] != ".":
-                continue
-            else:
-                self.mappa[i][j] = obj
-                obj.position = i, j
-                break
+        free_positions = [
+            (i, j)
+            for i in range(self.num_row)
+            for j in range(self.num_column)
+            if self.mappa.get((i, j)) == None
+        ]
+        if not free_positions:
+            return
+
+        i, j = r.choice(free_positions)
+        self.mappa[(i, j)] = obj
+        obj.position = i, j
 
     def get_list_of_objects(self, obj_class: type[Entity]) -> list[Entity]:
         objects = []
         for row in range(self.num_row):
             for column in range(self.num_column):
-                cell = self.mappa[row][column]
+                cell = self.mappa.get((row, column))
                 if isinstance(cell, obj_class):
                     objects.append(cell)
         return objects
@@ -51,12 +46,8 @@ class Map:
     def delete_pos(self, obj: Entity) -> None:
         if obj.position is None:
             return
-
-        row, column = obj.position
-        if row in range(self.num_row) and column in range(self.num_column):
-            if self.mappa[row][column] is obj:
-                self.mappa[row][column] = "."
-                obj.position = None
+        self.mappa.pop(obj.position)
+        obj.position = None
 
     def rewrite_pos(self, creature: Entity, target: Entity) -> None:
         if creature.position is None or target.position is None:
@@ -74,20 +65,19 @@ class Map:
     def move(self, obj: Entity, new_pos: tuple[int, int]) -> None:
         if obj.position is None:
             return
-        i, j = new_pos
 
-        if i not in range(self.num_row) or j not in range(self.num_column):
+        if new_pos[0] not in range(self.num_row) or new_pos[1] not in range(self.num_column):
             return
 
-        if self.mappa[i][j] != ".":
+        if self.mappa.get(new_pos) is not None:
             return
 
         self.delete_pos(obj)
         self.add_pos(obj, new_pos)
 
     def what_is_this(self, pos: tuple[int, int]) -> str | Entity:
-        i, j = pos
-        return self.mappa[i][j]
+        entity = self.mappa.get(pos)
+        return entity if entity is not None else "."
 
     def get_neighbors(self, pos: tuple[int, int]) -> list[tuple[int, int]]:
         row, column = pos
@@ -105,3 +95,7 @@ class Map:
             if i[0] in range(self.num_row) and i[1] in range(self.num_column):
                 correct_neighbors.append(i)
         return correct_neighbors
+
+    def cell_symbol(self, row: int, column: int) -> str:
+        entity = self.mappa.get((row, column))
+        return entity.name if entity else ". "
