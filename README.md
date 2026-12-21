@@ -79,13 +79,15 @@ Project-2-Simulation-/
 ├── main.py
 ├── simulation.py
 ├── mapp.py
+├── map_renderer.py
 ├── entity.py
 ├── creature.py
 ├── objects.py
 ├── bfs_path.py
 ├── actions.py
 ├── adding_objects.py
-├── count_objs.py
+├── requirements.txt
+├── pyproject.toml
 ├── .gitignore
 └── README.md
 ```
