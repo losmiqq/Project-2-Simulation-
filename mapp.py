@@ -1,3 +1,4 @@
+from operator import pos
 import random as r
 
 from entity import Entity
@@ -25,7 +26,7 @@ class Map:
             (i, j)
             for i in range(self.num_row)
             for j in range(self.num_column)
-            if self.mappa.get((i, j)) == None
+            if self.mappa.get((i, j)) is None
         ]
         if not free_positions:
             return
@@ -35,13 +36,7 @@ class Map:
         obj.position = i, j
 
     def get_list_of_objects(self, obj_class: type[Entity]) -> list[Entity]:
-        objects = []
-        for row in range(self.num_row):
-            for column in range(self.num_column):
-                cell = self.mappa.get((row, column))
-                if isinstance(cell, obj_class):
-                    objects.append(cell)
-        return objects
+        return [obj for obj in self.mappa.values() if isinstance(obj, obj_class)]
 
     def delete_pos(self, obj: Entity) -> None:
         if obj.position is None:
@@ -75,9 +70,10 @@ class Map:
         self.delete_pos(obj)
         self.add_pos(obj, new_pos)
 
-    def what_is_this(self, pos: tuple[int, int]) -> str | Entity:
-        entity = self.mappa.get(pos)
-        return entity if entity is not None else "."
+
+    def get(self, pos: tuple[int, int]) -> Entity | None:
+        return self.mappa.get(pos)
+
 
     def get_neighbors(self, pos: tuple[int, int]) -> list[tuple[int, int]]:
         row, column = pos
