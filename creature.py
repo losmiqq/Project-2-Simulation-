@@ -1,5 +1,5 @@
 from entity import Entity
-from bfs_path import BFS
+from bfs_path import bfs
 from mapp import Map
 from objects import Grass
 from abc import ABC, abstractmethod
@@ -15,7 +15,7 @@ def find_nearest_path(
     if not targets or position is None:
         return None
 
-    paths = [BFS(position, pos, world) for pos in targets]
+    paths = [bfs(position, pos, world) for pos in targets]
     paths = [pose for pose in paths if pose is not None]
     if not paths:
         return None
@@ -39,19 +39,17 @@ class Creature(Entity, ABC):
 
         if len(path) == 2:
             new_pos = path[1]
-            target = mappa.what_is_this(new_pos)
+            target = mappa.get(new_pos)
             if isinstance(target, self.entity_type()):
                 self.action(target, mappa)
         else:
-            speed = self.speed
-            while speed >= len(path) - 1:
-                speed -= 1
+            speed = min(self.speed, len(path) - 2)
 
             new_pos = path[speed]
 
-            target = mappa.what_is_this(new_pos)
-            if target == ".":
-                mappa.move(self, new_pos)
+            target = mappa.get(new_pos)
+
+            mappa.move(self, new_pos)
 
     @abstractmethod
     def entity_type(self) -> type[Entity]:
@@ -69,7 +67,9 @@ class Herbivore(Creature):
     def entity_type(self) -> type[Entity]:
         return Grass
 
-    def action(self, target: Grass, mappa: Map) -> None:
+    def action(self, target: Entity, mappa: Map) -> None:
+        if not isinstance(target, Grass):
+            return
         self.eat()
         mappa.rewrite_pos(self, target)
 
@@ -85,7 +85,9 @@ class Predator(Creature):
     def entity_type(self) -> type[Entity]:
         return Herbivore
 
-    def action(self, target: Herbivore, mappa: Map) -> None:
+    def action(self, target: Entity, mappa: Map) -> None:
+        if not isinstance(target, Herbivore):
+            return
         self.attack(target)
         if target.hp <= 0:
             mappa.rewrite_pos(self, target)
