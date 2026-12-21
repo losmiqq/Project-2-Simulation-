@@ -21,12 +21,12 @@ class SpawnGrass():
 
 
 class SpawnHerbivores():
-    def execute(self, mappa) -> None:
+    def execute(self, mappa: Map) -> None:
         if len(mappa.get_list_of_objects(Herbivore)) == 0:
             add_objects_to_map(mappa, Herbivore, 3, "🦓", 2, 120)
 
 class MoveCreatures():
-    def execute(self, mappa) -> None:
+    def execute(self, mappa: Map) -> None:
         for herbivore in mappa.get_list_of_objects(Herbivore):
             grass_list = [
                 grass.position for grass in mappa.get_list_of_objects(Grass)
