@@ -26,7 +26,7 @@ def bfs(start: tuple[int, int], target: tuple[int, int], mappa: Map) -> list[tup
 
         for neighbor in neighbors:
             if neighbor not in visited and (
-                mappa.what_is_this(neighbor) == "." or neighbor == target
+                mappa.get(neighbor) is None or neighbor == target
             ):
                 queue.append(neighbor)
                 visited.add(neighbor)
